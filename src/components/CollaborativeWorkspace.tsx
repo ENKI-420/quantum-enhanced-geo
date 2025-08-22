@@ -1295,6 +1295,7 @@ export function CollaborativeWorkspace() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
 
         <TabsContent value="discussions" className="space-y-6">
           {/* Start New Discussion */}
