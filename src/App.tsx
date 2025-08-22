@@ -9,7 +9,8 @@ import { MolecularViewer } from '@/components/MolecularViewer'
 import { QuantumCircuit, QuantumStateVisualizer } from '@/components/QuantumComponents'
 import { DrugDiscoveryPipeline } from '@/components/DrugDiscoveryPipeline'
 import { PerformanceAnalytics, ROIMetrics } from '@/components/PerformanceAnalytics'
-import { Atom, ChartLine, Cpu, Flask, GitBranch, Zap } from '@phosphor-icons/react'
+import { ProteinFoldingSimulation } from '@/components/ProteinFolding'
+import { Atom, ChartLine, Cpu, Flask, GitBranch, Zap, Activity } from '@phosphor-icons/react'
 
 // Sample molecular data
 const sampleMolecule = {
@@ -193,7 +194,7 @@ function App() {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-5 mb-8">
+          <TabsList className="grid w-full grid-cols-6 mb-8">
             <TabsTrigger value="overview" className="flex items-center space-x-2">
               <ChartLine className="w-4 h-4" />
               <span>Overview</span>
@@ -201,6 +202,10 @@ function App() {
             <TabsTrigger value="molecular" className="flex items-center space-x-2">
               <Atom className="w-4 h-4" />
               <span>Molecular Viewer</span>
+            </TabsTrigger>
+            <TabsTrigger value="protein" className="flex items-center space-x-2">
+              <Activity className="w-4 h-4" />
+              <span>Protein Folding</span>
             </TabsTrigger>
             <TabsTrigger value="quantum" className="flex items-center space-x-2">
               <Cpu className="w-4 h-4" />
@@ -448,6 +453,10 @@ function App() {
                 </Card>
               </div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="protein" className="space-y-6">
+            <ProteinFoldingSimulation />
           </TabsContent>
 
           <TabsContent value="quantum" className="space-y-6">
