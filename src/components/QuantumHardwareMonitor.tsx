@@ -384,7 +384,7 @@ export function QuantumHardwareMonitor() {
                       ) : (
                         <TrendingDown className="w-4 h-4 text-red-500" />
                       )}
-                      <span>Target: >99%</span>
+                      <span>Target: {'>'}99%</span>
                     </div>
                   </div>
                 </CardContent>
