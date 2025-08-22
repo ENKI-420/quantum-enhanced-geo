@@ -83,3 +83,56 @@
 .scientific-mono {
   font-family: 'JetBrains Mono', monospace;
 }
+
+/* Quantum Error Correction Styling */
+.error-correction-grid {
+  background: 
+    linear-gradient(90deg, var(--border) 1px, transparent 1px),
+    linear-gradient(var(--border) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.stabilizer-active {
+  animation: pulse-quantum 2s ease-in-out infinite;
+}
+
+@keyframes pulse-quantum {
+  0%, 100% { 
+    transform: scale(1);
+    box-shadow: 0 0 0 0 var(--quantum-glow);
+  }
+  50% { 
+    transform: scale(1.05);
+    box-shadow: 0 0 0 4px var(--quantum-glow);
+  }
+}
+
+.syndrome-pattern {
+  background: linear-gradient(45deg, 
+    var(--card) 25%, 
+    transparent 25%, 
+    transparent 75%, 
+    var(--card) 75%, 
+    var(--card)
+  );
+  background-size: 8px 8px;
+}
+
+.error-flash {
+  animation: error-flash 0.5s ease-in-out;
+}
+
+@keyframes error-flash {
+  0%, 100% { background-color: var(--card); }
+  50% { background-color: var(--destructive); opacity: 0.1; }
+}
+
+.correction-success {
+  animation: success-glow 1s ease-in-out;
+}
+
+@keyframes success-glow {
+  0% { box-shadow: 0 0 0 0 var(--secondary); }
+  50% { box-shadow: 0 0 0 8px oklch(0.55 0.15 120 / 0.3); }
+  100% { box-shadow: 0 0 0 0 var(--secondary); }
+}
