@@ -609,6 +609,92 @@ export function MeetingScheduler({ onScheduleMeeting }: MeetingSchedulerProps) {
   const [meetingTime, setMeetingTime] = useState('')
   const [duration, setDuration] = useState('60')
   const [agenda, setAgenda] = useState('')
+  const [meetingType, setMeetingType] = useState('general')
+  const [selectedTemplate, setSelectedTemplate] = useState('')
+  const [participants, setParticipants] = useState<string[]>([])
+  const [recurring, setRecurring] = useState('none')
+  const [priority, setPriority] = useState('medium')
+
+  // Quantum molecular discovery meeting templates
+  const meetingTemplates = {
+    'quantum-review': {
+      title: 'Quantum Algorithm Review',
+      description: 'Weekly review of quantum circuit optimization progress and molecular simulation results',
+      duration: '90',
+      agenda: `Review VQE performance improvements
+Analyze QAOA optimization results
+Discuss quantum hardware utilization
+Plan next week's experiments
+Address technical challenges`,
+      participants: ['quantum-team', 'computational-team']
+    },
+    'molecular-discovery': {
+      title: 'Molecular Discovery Pipeline Review',
+      description: 'Comprehensive review of drug discovery pipeline progress and compound analysis',
+      duration: '120',
+      agenda: `Review screening results and hit compounds
+Analyze ADMET properties and predictions
+Discuss protein-drug interaction findings
+Evaluate synthesis feasibility
+Plan preclinical validation steps`,
+      participants: ['discovery-team', 'medicinal-chemistry']
+    },
+    'clinical-planning': {
+      title: 'Clinical Trial Planning Session',
+      description: 'Strategic planning for clinical validation of quantum-discovered compounds',
+      duration: '150',
+      agenda: `Review preclinical data package
+Discuss regulatory pathway strategy
+Plan Phase I trial design
+Review budget and timeline
+Address safety considerations`,
+      participants: ['clinical-team', 'regulatory-affairs']
+    },
+    'platform-demo': {
+      title: 'Quantum Platform Demo',
+      description: 'Demonstration of latest platform features and capabilities to stakeholders',
+      duration: '60',
+      agenda: `Platform overview and recent updates
+Live molecular simulation demonstration
+ROI metrics and performance improvements
+Q&A and feedback session
+Next steps and roadmap`,
+      participants: ['all-teams', 'stakeholders']
+    },
+    'research-sync': {
+      title: 'Weekly Research Sync',
+      description: 'Cross-functional team synchronization and progress updates',
+      duration: '60',
+      agenda: `Team progress updates
+Compound pipeline status
+Resource allocation review
+Upcoming deadlines and milestones
+Cross-team collaboration opportunities`,
+      participants: ['all-teams']
+    },
+    'breakthrough-discussion': {
+      title: 'Scientific Breakthrough Discussion',
+      description: 'Deep dive into recent scientific discoveries and their implications',
+      duration: '90',
+      agenda: `Present breakthrough findings
+Analyze scientific implications
+Discuss publication strategy
+Plan follow-up experiments
+Identify collaboration opportunities`,
+      participants: ['senior-scientists', 'research-leads']
+    }
+  }
+
+  const handleTemplateSelect = (templateKey: string) => {
+    const template = meetingTemplates[templateKey as keyof typeof meetingTemplates]
+    if (template) {
+      setMeetingTitle(template.title)
+      setMeetingDescription(template.description)
+      setDuration(template.duration)
+      setAgenda(template.agenda)
+      setSelectedTemplate(templateKey)
+    }
+  }
 
   const handleSchedule = () => {
     if (!meetingTitle || !meetingDate || !meetingTime) {
@@ -622,11 +708,13 @@ export function MeetingScheduler({ onScheduleMeeting }: MeetingSchedulerProps) {
       startTime: `${meetingDate}T${meetingTime}`,
       duration: parseInt(duration),
       agenda: agenda.split('\n').filter(item => item.trim()),
-      meetingLink: `https://meet.quantum.agiledefense.com/${Date.now()}`
+      meetingLink: `https://meet.quantum.agiledefense.com/${Date.now()}`,
+      // Additional quantum discovery context
+      isRecording: meetingType === 'breakthrough-discussion' || meetingType === 'platform-demo',
     }
 
     onScheduleMeeting?.(meeting)
-    toast.success('Meeting scheduled successfully!')
+    toast.success(`${priority === 'high' ? 'High priority ' : ''}Meeting scheduled successfully!`)
     
     // Reset form
     setMeetingTitle('')
@@ -635,17 +723,54 @@ export function MeetingScheduler({ onScheduleMeeting }: MeetingSchedulerProps) {
     setMeetingTime('')
     setDuration('60')
     setAgenda('')
+    setSelectedTemplate('')
+    setMeetingType('general')
+    setParticipants([])
+    setRecurring('none')
+    setPriority('medium')
   }
 
   return (
-    <Card>
+    <Card className="max-w-4xl">
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Calendar className="w-5 h-5" />
-          <span>Schedule Team Meeting</span>
+          <span>Schedule Quantum Discovery Team Meeting</span>
         </CardTitle>
+        <p className="text-sm text-muted-foreground">
+          Create focused meetings for molecular discovery research and quantum algorithm development
+        </p>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-6">
+        {/* Meeting Templates */}
+        <div className="space-y-3">
+          <label className="text-sm font-medium flex items-center space-x-2">
+            <span>Quick Templates</span>
+            <Badge variant="secondary" className="text-xs">Recommended</Badge>
+          </label>
+          <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+            {Object.entries(meetingTemplates).map(([key, template]) => (
+              <Button
+                key={key}
+                variant={selectedTemplate === key ? "default" : "outline"}
+                className="h-auto p-3 text-left flex-col items-start space-y-1"
+                onClick={() => handleTemplateSelect(key)}
+              >
+                <span className="text-sm font-medium">{template.title}</span>
+                <span className="text-xs text-muted-foreground line-clamp-2">
+                  {template.description}
+                </span>
+                <Badge variant="outline" className="text-xs mt-1">
+                  {template.duration} min
+                </Badge>
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <Separator />
+
+        {/* Meeting Details */}
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <label className="text-sm font-medium">Meeting Title *</label>
@@ -657,27 +782,28 @@ export function MeetingScheduler({ onScheduleMeeting }: MeetingSchedulerProps) {
           </div>
           
           <div className="space-y-2">
-            <label className="text-sm font-medium">Duration (minutes)</label>
+            <label className="text-sm font-medium">Priority Level</label>
             <select 
-              value={duration} 
-              onChange={(e) => setDuration(e.target.value)}
+              value={priority} 
+              onChange={(e) => setPriority(e.target.value)}
               className="w-full p-2 border rounded"
             >
-              <option value="30">30 minutes</option>
-              <option value="60">1 hour</option>
-              <option value="90">1.5 hours</option>
-              <option value="120">2 hours</option>
+              <option value="low">Low Priority</option>
+              <option value="medium">Medium Priority</option>
+              <option value="high">High Priority - Critical Discussion</option>
+              <option value="urgent">Urgent - Breakthrough Results</option>
             </select>
           </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <div className="space-y-2">
             <label className="text-sm font-medium">Date *</label>
             <Input
               type="date"
               value={meetingDate}
               onChange={(e) => setMeetingDate(e.target.value)}
+              min={new Date().toISOString().split('T')[0]}
             />
           </div>
           
@@ -689,12 +815,60 @@ export function MeetingScheduler({ onScheduleMeeting }: MeetingSchedulerProps) {
               onChange={(e) => setMeetingTime(e.target.value)}
             />
           </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Duration</label>
+            <select 
+              value={duration} 
+              onChange={(e) => setDuration(e.target.value)}
+              className="w-full p-2 border rounded"
+            >
+              <option value="30">30 minutes - Quick Sync</option>
+              <option value="60">1 hour - Standard Meeting</option>
+              <option value="90">1.5 hours - Deep Dive</option>
+              <option value="120">2 hours - Strategy Session</option>
+              <option value="180">3 hours - Workshop/Demo</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Recurring Options */}
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Recurrence</label>
+            <select 
+              value={recurring} 
+              onChange={(e) => setRecurring(e.target.value)}
+              className="w-full p-2 border rounded"
+            >
+              <option value="none">One-time meeting</option>
+              <option value="weekly">Weekly (same day/time)</option>
+              <option value="biweekly">Bi-weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Meeting Type</label>
+            <select 
+              value={meetingType} 
+              onChange={(e) => setMeetingType(e.target.value)}
+              className="w-full p-2 border rounded"
+            >
+              <option value="general">General Discussion</option>
+              <option value="research">Research Review</option>
+              <option value="demo">Platform Demo</option>
+              <option value="clinical">Clinical Planning</option>
+              <option value="breakthrough">Breakthrough Discussion</option>
+              <option value="stakeholder">Stakeholder Update</option>
+            </select>
+          </div>
         </div>
 
         <div className="space-y-2">
           <label className="text-sm font-medium">Description</label>
           <Textarea
-            placeholder="Discuss quantum circuit optimization results and next steps..."
+            placeholder="Discuss quantum circuit optimization results and their impact on molecular discovery pipeline..."
             value={meetingDescription}
             onChange={(e) => setMeetingDescription(e.target.value)}
             rows={3}
@@ -702,24 +876,122 @@ export function MeetingScheduler({ onScheduleMeeting }: MeetingSchedulerProps) {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">Agenda (one item per line)</label>
+          <label className="text-sm font-medium">Meeting Agenda</label>
           <Textarea
-            placeholder={`Review Q1 molecular discovery results
-Discuss quantum hardware upgrade timeline
-Plan Phase 2 clinical trial preparations
-Budget allocation for next quarter`}
+            placeholder={selectedTemplate ? "Agenda populated from template - modify as needed" : 
+`Review quantum algorithm performance metrics
+Discuss molecular compound screening results
+Analyze protein-drug interaction findings
+Plan next phase experiments
+Address technical challenges and roadblocks`}
             value={agenda}
             onChange={(e) => setAgenda(e.target.value)}
-            rows={4}
+            rows={5}
           />
+          <p className="text-xs text-muted-foreground">
+            One agenda item per line. Clear agendas lead to more productive meetings.
+          </p>
         </div>
 
-        <div className="flex justify-end space-x-2">
-          <Button variant="outline">Save as Template</Button>
-          <Button onClick={handleSchedule}>
-            <Calendar className="w-4 h-4 mr-2" />
-            Schedule Meeting
-          </Button>
+        {/* Meeting Features */}
+        <div className="bg-muted/50 rounded-lg p-4 space-y-3">
+          <h4 className="text-sm font-medium">Meeting Features</h4>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="flex items-center space-x-2">
+              <input 
+                type="checkbox" 
+                id="auto-record"
+                defaultChecked={meetingType === 'breakthrough' || meetingType === 'demo'}
+                className="rounded"
+              />
+              <label htmlFor="auto-record" className="text-sm">
+                Auto-record meeting (recommended for breakthrough discussions)
+              </label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <input 
+                type="checkbox" 
+                id="shared-screen"
+                defaultChecked={meetingType === 'demo' || meetingType === 'research'}
+                className="rounded"
+              />
+              <label htmlFor="shared-screen" className="text-sm">
+                Enable screen sharing for data presentations
+              </label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <input 
+                type="checkbox" 
+                id="breakout-rooms"
+                className="rounded"
+              />
+              <label htmlFor="breakout-rooms" className="text-sm">
+                Create breakout rooms for team discussions
+              </label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <input 
+                type="checkbox" 
+                id="transcript"
+                defaultChecked={priority === 'high' || priority === 'urgent'}
+                className="rounded"
+              />
+              <label htmlFor="transcript" className="text-sm">
+                Generate AI transcript and action items
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {/* Pre-meeting Preparation */}
+        {(selectedTemplate || meetingType !== 'general') && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-2">
+            <h4 className="text-sm font-medium text-blue-900 flex items-center space-x-1">
+              <span>📋</span>
+              <span>Pre-meeting Preparation</span>
+            </h4>
+            <div className="text-xs text-blue-800 space-y-1">
+              <p>• Review latest molecular simulation results and performance metrics</p>
+              <p>• Prepare any relevant data visualizations or molecular structures</p>
+              <p>• Update project status and key findings since last meeting</p>
+              {meetingType === 'breakthrough' && (
+                <p>• Compile supporting data and prepare for peer review discussion</p>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between pt-4">
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+            {priority === 'high' || priority === 'urgent' ? (
+              <Badge variant="destructive" className="text-xs">
+                {priority === 'urgent' ? '🚨 Urgent' : '⚠️ High Priority'}
+              </Badge>
+            ) : null}
+            {recurring !== 'none' && (
+              <Badge variant="outline" className="text-xs">
+                🔄 Recurring {recurring}
+              </Badge>
+            )}
+          </div>
+          
+          <div className="flex space-x-2">
+            <Button variant="outline" onClick={() => {
+              // Save as custom template logic
+              toast.success('Meeting template saved for future use')
+            }}>
+              <FileText className="w-4 h-4 mr-2" />
+              Save Template
+            </Button>
+            <Button onClick={handleSchedule} className={
+              priority === 'high' || priority === 'urgent' 
+                ? 'bg-red-600 hover:bg-red-700' 
+                : ''
+            }>
+              <Calendar className="w-4 h-4 mr-2" />
+              {priority === 'urgent' ? 'Schedule Urgent Meeting' : 'Schedule Meeting'}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

@@ -250,6 +250,26 @@ const upcomingMeetings: UpcomingMeeting[] = [
     participants: ['SC', 'LT', 'EW'],
     type: 'scheduled',
     meetingLink: 'https://meet.quantum.agiledefense.com/clinical-planning'
+  },
+  {
+    id: '4',
+    title: 'Breakthrough Discussion - VQE Results',
+    time: 'Monday, 9:00 AM',
+    duration: 90,
+    participants: ['SC', 'MR', 'EW', 'DK'],
+    type: 'ad-hoc',
+    meetingLink: 'https://meet.quantum.agiledefense.com/breakthrough-vqe',
+    hasRecording: true
+  },
+  {
+    id: '5',
+    title: 'Molecular Discovery Pipeline Demo',
+    time: 'Wednesday, 4:00 PM',
+    duration: 60,
+    participants: ['SC', 'MR', 'EW', 'JP', 'LT', 'DK'],
+    type: 'scheduled',
+    meetingLink: 'https://meet.quantum.agiledefense.com/pipeline-demo',
+    hasRecording: true
   }
 ]
 
@@ -577,9 +597,9 @@ export function CollaborativeWorkspace() {
                       Schedule
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
+                  <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                      <DialogTitle>Schedule Team Meeting</DialogTitle>
+                      <DialogTitle>Schedule Quantum Discovery Team Meeting</DialogTitle>
                     </DialogHeader>
                     <MeetingScheduler onScheduleMeeting={handleScheduleMeeting} />
                   </DialogContent>
@@ -587,6 +607,42 @@ export function CollaborativeWorkspace() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+              {/* Quick Meeting Suggestions */}
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-2">
+                <h4 className="text-sm font-medium text-blue-900 flex items-center space-x-1">
+                  <span>💡</span>
+                  <span>Smart Meeting Suggestions</span>
+                </h4>
+                <div className="grid gap-2 md:grid-cols-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="justify-start text-left h-auto p-2 border-blue-300 hover:bg-blue-100"
+                    onClick={() => {
+                      toast.success('Quick sync meeting created for VQE algorithm updates')
+                    }}
+                  >
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium">VQE Algorithm Update</p>
+                      <p className="text-xs text-muted-foreground">15% accuracy improvement needs discussion</p>
+                    </div>
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="justify-start text-left h-auto p-2 border-blue-300 hover:bg-blue-100"
+                    onClick={() => {
+                      toast.success('Breakthrough meeting scheduled for novel compound discovery')
+                    }}
+                  >
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium">Compound QS-445 Results</p>
+                      <p className="text-xs text-muted-foreground">Exceptional ADMET properties discovered</p>
+                    </div>
+                  </Button>
+                </div>
+              </div>
+
               {upcomingMeetings.map(meeting => (
                 <div key={meeting.id} className="flex items-center justify-between p-3 border rounded-lg">
                   <div className="flex-1">
@@ -599,6 +655,11 @@ export function CollaborativeWorkspace() {
                         <Badge variant="secondary" className="text-xs">
                           <Record className="w-3 h-3 mr-1" />
                           Recorded
+                        </Badge>
+                      )}
+                      {meeting.title.includes('Breakthrough') && (
+                        <Badge className="text-xs bg-yellow-600">
+                          🚨 Urgent
                         </Badge>
                       )}
                     </div>
@@ -788,9 +849,9 @@ export function CollaborativeWorkspace() {
                     Schedule Meeting
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl">
+                <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
-                    <DialogTitle>Schedule Team Meeting</DialogTitle>
+                    <DialogTitle>Schedule Quantum Discovery Team Meeting</DialogTitle>
                   </DialogHeader>
                   <MeetingScheduler onScheduleMeeting={handleScheduleMeeting} />
                 </DialogContent>
@@ -878,12 +939,18 @@ export function CollaborativeWorkspace() {
           {/* Scheduled Meetings */}
           <Card>
             <CardHeader>
-              <CardTitle>Scheduled Meetings</CardTitle>
+              <CardTitle className="flex items-center justify-between">
+                <span>Scheduled Meetings</span>
+                <Badge variant="outline" className="bg-green-50">
+                  <Calendar className="w-3 h-3 mr-1" />
+                  {upcomingMeetings.length} upcoming
+                </Badge>
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {upcomingMeetings.map(meeting => (
-                  <div key={meeting.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50">
+                  <div key={meeting.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
                     <div className="flex-1">
                       <div className="flex items-center space-x-3 mb-2">
                         <h4 className="font-medium">{meeting.title}</h4>
@@ -894,6 +961,16 @@ export function CollaborativeWorkspace() {
                           <Badge variant="secondary" className="text-xs">
                             <Record className="w-3 h-3 mr-1" />
                             Auto-Record
+                          </Badge>
+                        )}
+                        {meeting.title.includes('Breakthrough') && (
+                          <Badge className="text-xs bg-red-600">
+                            🚨 Critical Discussion
+                          </Badge>
+                        )}
+                        {meeting.title.includes('Demo') && (
+                          <Badge className="text-xs bg-blue-600">
+                            📊 Platform Demo
                           </Badge>
                         )}
                       </div>
@@ -922,6 +999,25 @@ export function CollaborativeWorkspace() {
                             )}
                           </div>
                         </div>
+                      </div>
+                      
+                      {/* Meeting Context */}
+                      <div className="mt-2 text-xs text-muted-foreground">
+                        {meeting.title.includes('VQE') && (
+                          <span>🔬 Focus: Variational quantum eigensolver optimization results</span>
+                        )}
+                        {meeting.title.includes('Pipeline') && (
+                          <span>🧪 Focus: Molecular discovery workflow and compound screening</span>
+                        )}
+                        {meeting.title.includes('Clinical') && (
+                          <span>⚕️ Focus: Clinical validation strategy and trial planning</span>
+                        )}
+                        {meeting.title.includes('Quantum Algorithm') && (
+                          <span>⚛️ Focus: QAOA performance and circuit depth optimization</span>
+                        )}
+                        {meeting.title.includes('Weekly') && (
+                          <span>👥 Focus: Cross-team sync and project status updates</span>
+                        )}
                       </div>
                     </div>
                     
