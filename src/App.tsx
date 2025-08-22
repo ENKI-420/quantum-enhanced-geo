@@ -5,12 +5,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Toaster } from 'sonner'
 import { MolecularViewer } from '@/components/MolecularViewer'
 import { QuantumCircuit, QuantumStateVisualizer } from '@/components/QuantumComponents'
 import { DrugDiscoveryPipeline } from '@/components/DrugDiscoveryPipeline'
 import { PerformanceAnalytics, ROIMetrics } from '@/components/PerformanceAnalytics'
 import { ProteinFoldingSimulation } from '@/components/ProteinFolding'
-import { Atom, ChartLine, Cpu, Flask, GitBranch, Zap, Activity } from '@phosphor-icons/react'
+import { CollaborativeWorkspace } from '@/components/CollaborativeWorkspace'
+import { NotificationCenter } from '@/components/NotificationSystem'
+import { Atom, ChartLine, Cpu, Flask, GitBranch, Zap, Activity, Users } from '@phosphor-icons/react'
 
 // Sample molecular data
 const sampleMolecule = {
@@ -162,6 +165,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Toaster />
       {/* Header */}
       <header className="border-b bg-card">
         <div className="container mx-auto px-4 py-6">
@@ -179,6 +183,7 @@ function App() {
             </div>
             
             <div className="flex items-center space-x-4">
+              <NotificationCenter />
               <Badge variant="outline" className="bg-primary/10">
                 <Zap className="w-3 h-3 mr-1" />
                 Quantum Advantage: 10.3x
@@ -194,7 +199,7 @@ function App() {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-6 mb-8">
+          <TabsList className="grid w-full grid-cols-7 mb-8">
             <TabsTrigger value="overview" className="flex items-center space-x-2">
               <ChartLine className="w-4 h-4" />
               <span>Overview</span>
@@ -214,6 +219,10 @@ function App() {
             <TabsTrigger value="pipeline" className="flex items-center space-x-2">
               <GitBranch className="w-4 h-4" />
               <span>Drug Pipeline</span>
+            </TabsTrigger>
+            <TabsTrigger value="workspace" className="flex items-center space-x-2">
+              <Users className="w-4 h-4" />
+              <span>Team Workspace</span>
             </TabsTrigger>
             <TabsTrigger value="analytics" className="flex items-center space-x-2">
               <ChartLine className="w-4 h-4" />
@@ -510,6 +519,10 @@ function App() {
               onPause={() => setPipelineRunning(false)}
               onReset={() => setPipelineRunning(false)}
             />
+          </TabsContent>
+
+          <TabsContent value="workspace" className="space-y-6">
+            <CollaborativeWorkspace />
           </TabsContent>
 
           <TabsContent value="analytics" className="space-y-6">
