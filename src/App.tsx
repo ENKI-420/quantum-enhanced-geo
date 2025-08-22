@@ -11,7 +11,8 @@ import { Toaster, toast } from 'sonner'
 import { CollaborativeWorkspace } from '@/components/CollaborativeWorkspace'
 import { NotificationCenter } from '@/components/NotificationSystem'
 import { RealTimeQuantumData } from '@/components/RealTimeQuantumData'
-import { Atom, Users, Database, Activity, Search, Zap } from '@phosphor-icons/react'
+import { QuantumHardwareMonitor } from '@/components/QuantumHardwareMonitor'
+import { Atom, Users, Database, Activity, Search, Zap, Cpu } from '@phosphor-icons/react'
 
 interface LiveQuantumData {
   timestamp: number
@@ -165,14 +166,18 @@ function App() {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4 mb-8">
+          <TabsList className="grid w-full grid-cols-5 mb-8">
             <TabsTrigger value="discovery" className="flex items-center space-x-2">
               <Search className="w-4 h-4" />
               <span>Live Discovery</span>
             </TabsTrigger>
             <TabsTrigger value="monitor" className="flex items-center space-x-2">
               <Database className="w-4 h-4" />
-              <span>Quantum Systems</span>
+              <span>Quantum Data</span>
+            </TabsTrigger>
+            <TabsTrigger value="hardware" className="flex items-center space-x-2">
+              <Cpu className="w-4 h-4" />
+              <span>Hardware Monitor</span>
             </TabsTrigger>
             <TabsTrigger value="workspace" className="flex items-center space-x-2">
               <Users className="w-4 h-4" />
@@ -344,6 +349,10 @@ function App() {
 
           <TabsContent value="monitor" className="space-y-6">
             <RealTimeQuantumData />
+          </TabsContent>
+
+          <TabsContent value="hardware" className="space-y-6">
+            <QuantumHardwareMonitor />
           </TabsContent>
 
           <TabsContent value="workspace" className="space-y-6">
