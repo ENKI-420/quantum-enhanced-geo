@@ -9,8 +9,10 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { ActivityFeed } from '@/components/NotificationSystem'
 import { SharedDocumentEditor } from '@/components/SharedDocumentEditor'
+import { VideoCall, MeetingScheduler } from '@/components/VideoChat'
 import { 
   Users, 
   MessageCircle, 
@@ -24,7 +26,13 @@ import {
   Target,
   BarChart3,
   Edit3,
-  Eye
+  Eye,
+  VideoCamera,
+  Phone,
+  MonitorSpeaker,
+  CalendarCheck,
+  Record,
+  UserPlus
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
@@ -72,6 +80,28 @@ interface SharedResource {
   size: string
   shared: boolean
   collaborators: string[]
+}
+
+interface UpcomingMeeting {
+  id: string
+  title: string
+  time: string
+  duration: number
+  participants: string[]
+  type: 'scheduled' | 'recurring' | 'ad-hoc'
+  meetingLink: string
+  hasRecording?: boolean
+}
+
+interface MeetingRoom {
+  id: string
+  name: string
+  isActive: boolean
+  participants: number
+  maxCapacity: number
+  topic: string
+  startTime: string
+  isRecording: boolean
 }
 
 // Sample data
@@ -192,10 +222,76 @@ const sharedResources: SharedResource[] = [
   }
 ]
 
+const upcomingMeetings: UpcomingMeeting[] = [
+  {
+    id: '1',
+    title: 'Weekly Research Sync',
+    time: 'Today, 3:00 PM',
+    duration: 60,
+    participants: ['SC', 'MR', 'EW', 'JP', 'LT'],
+    type: 'recurring',
+    meetingLink: 'https://meet.quantum.agiledefense.com/weekly-sync',
+    hasRecording: true
+  },
+  {
+    id: '2',
+    title: 'Quantum Algorithm Review',
+    time: 'Tomorrow, 10:00 AM',
+    duration: 90,
+    participants: ['SC', 'MR', 'DK'],
+    type: 'scheduled',
+    meetingLink: 'https://meet.quantum.agiledefense.com/quantum-review'
+  },
+  {
+    id: '3',
+    title: 'Clinical Trial Planning',
+    time: 'Friday, 2:00 PM',
+    duration: 120,
+    participants: ['SC', 'LT', 'EW'],
+    type: 'scheduled',
+    meetingLink: 'https://meet.quantum.agiledefense.com/clinical-planning'
+  }
+]
+
+const meetingRooms: MeetingRoom[] = [
+  {
+    id: '1',
+    name: 'Quantum Lab',
+    isActive: true,
+    participants: 4,
+    maxCapacity: 8,
+    topic: 'Molecular Property Prediction',
+    startTime: '2:30 PM',
+    isRecording: true
+  },
+  {
+    id: '2',
+    name: 'Discovery Hub',
+    isActive: true,
+    participants: 2,
+    maxCapacity: 6,
+    topic: 'Drug-Target Interactions',
+    startTime: '2:45 PM',
+    isRecording: false
+  },
+  {
+    id: '3',
+    name: 'Clinical Conference',
+    isActive: false,
+    participants: 0,
+    maxCapacity: 12,
+    topic: 'Available',
+    startTime: '',
+    isRecording: false
+  }
+]
+
 export function CollaborativeWorkspace() {
   const [activeProject, setActiveProject] = useKV('activeWorkspaceProject', '1')
   const [newDiscussion, setNewDiscussion] = useState('')
   const [discussionTopic, setDiscussionTopic] = useState('')
+  const [isInMeeting, setIsInMeeting] = useKV('isInMeeting', false)
+  const [selectedRoom, setSelectedRoom] = useState<string | null>(null)
 
   const getStatusColor = (status: 'online' | 'offline' | 'busy') => {
     switch (status) {
@@ -234,7 +330,39 @@ export function CollaborativeWorkspace() {
     setDiscussionTopic('')
   }
 
+  const handleJoinMeeting = (roomId: string) => {
+    setSelectedRoom(roomId)
+    setIsInMeeting(true)
+    toast.success('Joined meeting successfully!')
+  }
+
+  const handleEndMeeting = () => {
+    setIsInMeeting(false)
+    setSelectedRoom(null)
+    toast.success('Left meeting')
+  }
+
+  const handleScheduleMeeting = (meeting: any) => {
+    // Handle meeting scheduling
+    toast.success(`Meeting "${meeting.title}" scheduled successfully!`)
+  }
+
+  const startInstantMeeting = () => {
+    setSelectedRoom('instant-' + Date.now())
+    setIsInMeeting(true)
+    toast.success('Instant meeting started!')
+  }
+
   const currentProject = projects.find(p => p.id === activeProject)
+
+  // If in meeting, show video call interface
+  if (isInMeeting) {
+    return (
+      <VideoCall
+        onEndCall={handleEndMeeting}
+      />
+    )
+  }
 
   return (
     <div className="space-y-6">
@@ -251,7 +379,15 @@ export function CollaborativeWorkspace() {
             <Users className="w-3 h-3 mr-1" />
             {teamMembers.filter(m => m.status === 'online').length} online
           </Badge>
-          <Button>
+          <Badge variant="outline" className="bg-blue-50">
+            <VideoCamera className="w-3 h-3 mr-1" />
+            {meetingRooms.filter(r => r.isActive).length} active meetings
+          </Badge>
+          <Button onClick={startInstantMeeting}>
+            <VideoCamera className="w-4 h-4 mr-2" />
+            Start Meeting
+          </Button>
+          <Button variant="outline">
             <Plus className="w-4 h-4 mr-2" />
             New Project
           </Button>
@@ -259,9 +395,10 @@ export function CollaborativeWorkspace() {
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
+          <TabsTrigger value="meetings">Meetings</TabsTrigger>
           <TabsTrigger value="discussions">Discussions</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="resources">Resources</TabsTrigger>
@@ -358,22 +495,143 @@ export function CollaborativeWorkspace() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2">
-                  <span className="text-sm text-muted-foreground">Team:</span>
-                  <div className="flex -space-x-2">
-                    {currentProject.team.map(memberId => {
-                      const member = teamMembers.find(m => m.id === memberId)
-                      return member ? (
-                        <Avatar key={member.id} className="w-8 h-8 border-2 border-background">
-                          <AvatarFallback className="text-xs">{member.avatar}</AvatarFallback>
-                        </Avatar>
-                      ) : null
-                    })}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm text-muted-foreground">Team:</span>
+                    <div className="flex -space-x-2">
+                      {currentProject.team.map(memberId => {
+                        const member = teamMembers.find(m => m.id === memberId)
+                        return member ? (
+                          <Avatar key={member.id} className="w-8 h-8 border-2 border-background">
+                            <AvatarFallback className="text-xs">{member.avatar}</AvatarFallback>
+                          </Avatar>
+                        ) : null
+                      })}
+                    </div>
                   </div>
+                  <Button size="sm" onClick={startInstantMeeting}>
+                    <VideoCamera className="w-4 h-4 mr-2" />
+                    Team Call
+                  </Button>
                 </div>
               </CardContent>
             </Card>
           )}
+
+          {/* Meeting Rooms Status */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <MonitorSpeaker className="w-5 h-5 text-primary" />
+                <span>Active Meeting Rooms</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-3 md:grid-cols-3">
+                {meetingRooms.map(room => (
+                  <div key={room.id} className={`p-3 border rounded-lg ${room.isActive ? 'bg-green-50 border-green-200' : 'bg-gray-50'}`}>
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="font-medium text-sm">{room.name}</h4>
+                      {room.isRecording && (
+                        <Badge className="bg-red-100 text-red-800 text-xs">
+                          <Record className="w-3 h-3 mr-1" />
+                          Recording
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-1 text-xs text-muted-foreground">
+                      <p>{room.topic}</p>
+                      <div className="flex justify-between">
+                        <span>{room.participants}/{room.maxCapacity} people</span>
+                        {room.isActive && <span>Started {room.startTime}</span>}
+                      </div>
+                    </div>
+                    
+                    <Button 
+                      size="sm" 
+                      variant={room.isActive ? "default" : "outline"}
+                      className="w-full mt-2"
+                      onClick={() => handleJoinMeeting(room.id)}
+                    >
+                      {room.isActive ? 'Join' : 'Start'} Meeting
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Upcoming Meetings */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <Calendar className="w-5 h-5 text-secondary" />
+                  <span>Upcoming Meetings</span>
+                </div>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Schedule
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Schedule Team Meeting</DialogTitle>
+                    </DialogHeader>
+                    <MeetingScheduler onScheduleMeeting={handleScheduleMeeting} />
+                  </DialogContent>
+                </Dialog>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {upcomingMeetings.map(meeting => (
+                <div key={meeting.id} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-2 mb-1">
+                      <h4 className="font-medium text-sm">{meeting.title}</h4>
+                      <Badge variant="outline" className="text-xs">
+                        {meeting.type}
+                      </Badge>
+                      {meeting.hasRecording && (
+                        <Badge variant="secondary" className="text-xs">
+                          <Record className="w-3 h-3 mr-1" />
+                          Recorded
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center space-x-4 text-xs text-muted-foreground">
+                      <span>{meeting.time}</span>
+                      <span>{meeting.duration} min</span>
+                      <div className="flex -space-x-1">
+                        {meeting.participants.slice(0, 3).map(avatar => (
+                          <Avatar key={avatar} className="w-5 h-5 border border-background">
+                            <AvatarFallback className="text-xs">{avatar}</AvatarFallback>
+                          </Avatar>
+                        ))}
+                        {meeting.participants.length > 3 && (
+                          <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs">
+                            +{meeting.participants.length - 3}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Button size="sm" variant="outline">
+                      <CalendarCheck className="w-4 h-4" />
+                    </Button>
+                    <Button size="sm" onClick={() => handleJoinMeeting(meeting.id)}>
+                      <VideoCamera className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
 
           {/* Recent Activity */}
           <div className="grid gap-6 md:grid-cols-2">
@@ -513,6 +771,221 @@ export function CollaborativeWorkspace() {
               </Card>
             ))}
           </div>
+        </TabsContent>
+
+        <TabsContent value="meetings" className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-semibold">Video Meetings</h3>
+            <div className="flex items-center space-x-2">
+              <Button onClick={startInstantMeeting}>
+                <VideoCamera className="w-4 h-4 mr-2" />
+                Start Instant Meeting
+              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline">
+                    <Calendar className="w-4 h-4 mr-2" />
+                    Schedule Meeting
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Schedule Team Meeting</DialogTitle>
+                  </DialogHeader>
+                  <MeetingScheduler onScheduleMeeting={handleScheduleMeeting} />
+                </DialogContent>
+              </Dialog>
+            </div>
+          </div>
+
+          {/* Active Meeting Rooms */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Meeting Rooms</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {meetingRooms.map(room => (
+                  <div key={room.id} className={`p-4 border-2 rounded-lg transition-colors ${
+                    room.isActive 
+                      ? 'border-green-200 bg-green-50' 
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}>
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-semibold">{room.name}</h4>
+                      <div className="flex items-center space-x-1">
+                        {room.isActive && (
+                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                        )}
+                        {room.isRecording && (
+                          <Badge className="bg-red-100 text-red-800 text-xs">
+                            <Record className="w-3 h-3 mr-1" />
+                            REC
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 mb-4">
+                      <p className="text-sm text-muted-foreground">{room.topic}</p>
+                      
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-muted-foreground">Participants:</span>
+                        <span className="font-medium">
+                          {room.participants}/{room.maxCapacity}
+                        </span>
+                      </div>
+                      
+                      {room.isActive && (
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Started:</span>
+                          <span className="font-medium">{room.startTime}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center space-x-2">
+                      <Button 
+                        className="flex-1"
+                        variant={room.isActive ? "default" : "outline"}
+                        onClick={() => handleJoinMeeting(room.id)}
+                      >
+                        {room.isActive ? (
+                          <>
+                            <Phone className="w-4 h-4 mr-2" />
+                            Join Meeting
+                          </>
+                        ) : (
+                          <>
+                            <VideoCamera className="w-4 h-4 mr-2" />
+                            Start Meeting
+                          </>
+                        )}
+                      </Button>
+                      
+                      {room.isActive && (
+                        <Button variant="ghost" size="sm">
+                          <UserPlus className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Scheduled Meetings */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Scheduled Meetings</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {upcomingMeetings.map(meeting => (
+                  <div key={meeting.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <h4 className="font-medium">{meeting.title}</h4>
+                        <Badge variant="outline" className="text-xs">
+                          {meeting.type}
+                        </Badge>
+                        {meeting.hasRecording && (
+                          <Badge variant="secondary" className="text-xs">
+                            <Record className="w-3 h-3 mr-1" />
+                            Auto-Record
+                          </Badge>
+                        )}
+                      </div>
+                      
+                      <div className="flex items-center space-x-6 text-sm text-muted-foreground">
+                        <div className="flex items-center space-x-1">
+                          <Clock className="w-4 h-4" />
+                          <span>{meeting.time}</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <Users className="w-4 h-4" />
+                          <span>{meeting.duration} minutes</span>
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <span>Attendees:</span>
+                          <div className="flex -space-x-1">
+                            {meeting.participants.slice(0, 4).map(avatar => (
+                              <Avatar key={avatar} className="w-6 h-6 border border-background">
+                                <AvatarFallback className="text-xs">{avatar}</AvatarFallback>
+                              </Avatar>
+                            ))}
+                            {meeting.participants.length > 4 && (
+                              <div className="w-6 h-6 rounded-full bg-muted border border-background flex items-center justify-center text-xs">
+                                +{meeting.participants.length - 4}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm">
+                        <Edit3 className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm">
+                        <Share className="w-4 h-4" />
+                      </Button>
+                      <Button size="sm" onClick={() => handleJoinMeeting(meeting.id)}>
+                        <VideoCamera className="w-4 h-4 mr-2" />
+                        Join
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Meeting History & Recordings */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Record className="w-5 h-5 text-red-500" />
+                <span>Recent Recordings</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {[
+                  { title: 'Quantum Circuit Optimization Review', date: 'Yesterday 2:00 PM', duration: '1h 23m', size: '156 MB' },
+                  { title: 'Weekly Research Sync', date: 'Monday 3:00 PM', duration: '45m', size: '89 MB' },
+                  { title: 'ADMET Analysis Discussion', date: 'Last Week', duration: '2h 15m', size: '278 MB' },
+                ].map((recording, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                        <Record className="w-5 h-5 text-red-600" />
+                      </div>
+                      <div>
+                        <h4 className="font-medium text-sm">{recording.title}</h4>
+                        <div className="flex items-center space-x-4 text-xs text-muted-foreground">
+                          <span>{recording.date}</span>
+                          <span>{recording.duration}</span>
+                          <span>{recording.size}</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <Button variant="ghost" size="sm">
+                        <Eye className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm">
+                        <Share className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="discussions" className="space-y-6">
