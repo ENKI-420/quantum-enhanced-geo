@@ -33,9 +33,13 @@ import {
   DownloadSimple,
   CaretUp,
   CaretDown,
-  Presentation
+  Presentation,
+  Robot,
+  Brain,
+  Waveform
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import MeetingTranscription from '@/components/MeetingTranscription'
 
 interface Participant {
   id: string
@@ -183,11 +187,13 @@ export function VideoCall({ meeting, onEndCall }: VideoCallProps) {
   const [isScreenSharing, setIsScreenSharing] = useKV('screenSharing', false)
   const [isRecording, setIsRecording] = useState(false)
   const [showChat, setShowChat] = useKV('showChatPanel', true)
+  const [showTranscription, setShowTranscription] = useKV('showTranscriptionPanel', false)
   const [chatMessage, setChatMessage] = useState('')
   const [messages, setMessages] = useState(chatMessages)
   const [participantsList, setParticipantsList] = useState(participants)
   const [layoutMode, setLayoutMode] = useKV('videoLayoutMode', 'grid') // 'grid', 'speaker', 'sidebar'
   const [callDuration, setCallDuration] = useState(0)
+  const [sidebarView, setSidebarView] = useState<'chat' | 'transcription'>('chat')
   const intervalRef = useRef<NodeJS.Timeout>()
 
   useEffect(() => {
@@ -241,7 +247,11 @@ export function VideoCall({ meeting, onEndCall }: VideoCallProps) {
 
   const toggleRecording = () => {
     setIsRecording(!isRecording)
-    toast.success(`Recording ${!isRecording ? 'started' : 'stopped'}`)
+    if (!isRecording) {
+      // Enable transcription when recording starts
+      setShowTranscription(true)
+    }
+    toast.success(`Recording ${!isRecording ? 'started' : 'stopped'} with AI transcription`)
   }
 
   const raiseHand = () => {
@@ -494,6 +504,22 @@ export function VideoCall({ meeting, onEndCall }: VideoCallProps) {
               <ChatCircle className="w-4 h-4" />
             </Button>
 
+            <Button
+              variant={showTranscription ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => {
+                setShowTranscription(!showTranscription)
+                if (!showTranscription) {
+                  setSidebarView('transcription')
+                  setShowChat(true) // Ensure sidebar is visible
+                }
+              }}
+              className="rounded-full"
+              title="AI Transcription"
+            >
+              <Robot className="w-4 h-4" />
+            </Button>
+
             {/* End Call */}
             <Button
               variant="destructive"
@@ -508,11 +534,17 @@ export function VideoCall({ meeting, onEndCall }: VideoCallProps) {
 
         {/* Recording Indicator */}
         {isRecording && (
-          <div className="absolute top-4 left-4">
+          <div className="absolute top-4 left-4 flex items-center space-x-3">
             <Badge className="bg-red-600 animate-pulse">
               <Record className="w-3 h-3 mr-1" />
               Recording
             </Badge>
+            {showTranscription && (
+              <Badge className="bg-blue-600">
+                <Robot className="w-3 h-3 mr-1" />
+                AI Transcribing
+              </Badge>
+            )}
           </div>
         )}
 
@@ -525,12 +557,35 @@ export function VideoCall({ meeting, onEndCall }: VideoCallProps) {
         </div>
       </div>
 
-      {/* Chat Panel */}
+      {/* Chat/Transcription Panel */}
       {showChat && (
-        <div className="w-80 bg-gray-900 border-l border-gray-800 flex flex-col">
+        <div className="w-96 bg-gray-900 border-l border-gray-800 flex flex-col">
+          {/* Panel Header with Tabs */}
           <div className="p-4 border-b border-gray-800">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold">Meeting Chat</h3>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center space-x-1">
+                <Button
+                  variant={sidebarView === 'chat' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setSidebarView('chat')}
+                  className="text-xs px-3 py-1"
+                >
+                  <ChatCircle className="w-3 h-3 mr-1" />
+                  Chat
+                </Button>
+                <Button
+                  variant={sidebarView === 'transcription' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => setSidebarView('transcription')}
+                  className="text-xs px-3 py-1"
+                >
+                  <Robot className="w-3 h-3 mr-1" />
+                  AI Transcript
+                  {isRecording && (
+                    <Badge className="ml-1 bg-red-600 text-xs animate-pulse">Live</Badge>
+                  )}
+                </Button>
+              </div>
               <Button
                 variant="ghost"
                 size="sm"
@@ -541,57 +596,76 @@ export function VideoCall({ meeting, onEndCall }: VideoCallProps) {
             </div>
           </div>
 
-          <ScrollArea className="flex-1 p-4">
-            <div className="space-y-4">
-              {messages.map(message => (
-                <div key={message.id} className="space-y-1">
-                  <div className="flex items-center space-x-2 text-xs text-gray-400">
-                    <span className="font-medium">{message.sender}</span>
-                    <span>{message.timestamp}</span>
-                  </div>
-                  
-                  {message.type === 'file' ? (
-                    <div className="bg-gray-800 rounded-lg p-3">
-                      <div className="flex items-center space-x-2">
-                        <FileText className="w-4 h-4 text-blue-400" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{message.fileName}</p>
-                          <p className="text-xs text-gray-400">{message.fileSize}</p>
-                        </div>
-                        <Button variant="ghost" size="sm">
-                          <DownloadSimple className="w-4 h-4" />
-                        </Button>
+          {/* Chat Content */}
+          {sidebarView === 'chat' && (
+            <>
+              <ScrollArea className="flex-1 p-4">
+                <div className="space-y-4">
+                  {messages.map(message => (
+                    <div key={message.id} className="space-y-1">
+                      <div className="flex items-center space-x-2 text-xs text-gray-400">
+                        <span className="font-medium">{message.sender}</span>
+                        <span>{message.timestamp}</span>
                       </div>
+                      
+                      {message.type === 'file' ? (
+                        <div className="bg-gray-800 rounded-lg p-3">
+                          <div className="flex items-center space-x-2">
+                            <FileText className="w-4 h-4 text-blue-400" />
+                            <div className="flex-1">
+                              <p className="text-sm font-medium">{message.fileName}</p>
+                              <p className="text-xs text-gray-400">{message.fileSize}</p>
+                            </div>
+                            <Button variant="ghost" size="sm">
+                              <DownloadSimple className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-sm">{message.content}</p>
+                      )}
                     </div>
-                  ) : (
-                    <p className="text-sm">{message.content}</p>
-                  )}
+                  ))}
                 </div>
-              ))}
-            </div>
-          </ScrollArea>
+              </ScrollArea>
 
-          <div className="p-4 border-t border-gray-800">
-            <div className="flex items-center space-x-2">
-              <Input
-                placeholder="Type a message..."
-                value={chatMessage}
-                onChange={(e) => setChatMessage(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-                className="bg-gray-800 border-gray-700"
-              />
-              <Button size="sm" onClick={sendMessage} disabled={!chatMessage.trim()}>
-                <PaperPlaneTilt className="w-4 h-4" />
-              </Button>
+              <div className="p-4 border-t border-gray-800">
+                <div className="flex items-center space-x-2">
+                  <Input
+                    placeholder="Type a message..."
+                    value={chatMessage}
+                    onChange={(e) => setChatMessage(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                    className="bg-gray-800 border-gray-700"
+                  />
+                  <Button size="sm" onClick={sendMessage} disabled={!chatMessage.trim()}>
+                    <PaperPlaneTilt className="w-4 h-4" />
+                  </Button>
+                </div>
+                
+                <div className="flex items-center space-x-2 mt-2">
+                  <Button variant="ghost" size="sm">
+                    <Upload className="w-4 h-4" />
+                  </Button>
+                  <span className="text-xs text-gray-400">Share files or links</span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Transcription Content */}
+          {sidebarView === 'transcription' && (
+            <div className="flex-1 overflow-hidden">
+              <div className="h-full">
+                <MeetingTranscription
+                  meetingId={meeting?.id || 'current-call'}
+                  meetingTitle={meeting?.title || 'Quantum Discovery Team Call'}
+                  isRecording={isRecording}
+                  participants={participantsList.map(p => p.avatar)}
+                />
+              </div>
             </div>
-            
-            <div className="flex items-center space-x-2 mt-2">
-              <Button variant="ghost" size="sm">
-                <Upload className="w-4 h-4" />
-              </Button>
-              <span className="text-xs text-gray-400">Share files or links</span>
-            </div>
-          </div>
+          )}
         </div>
       )}
     </div>

@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ActivityFeed } from '@/components/NotificationSystem'
 import { SharedDocumentEditor } from '@/components/SharedDocumentEditor'
 import { VideoCall, MeetingScheduler } from '@/components/VideoChat'
+import MeetingTranscription from '@/components/MeetingTranscription'
 import { 
   Users, 
   MessageCircle, 
@@ -32,7 +33,11 @@ import {
   MonitorSpeaker,
   CalendarCheck,
   Record,
-  UserPlus
+  UserPlus,
+  Robot,
+  Brain,
+  Atom,
+  DownloadSimple
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
@@ -415,10 +420,11 @@ export function CollaborativeWorkspace() {
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-7">
+        <TabsList className="grid w-full grid-cols-8">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
           <TabsTrigger value="meetings">Meetings</TabsTrigger>
+          <TabsTrigger value="transcripts">AI Transcripts</TabsTrigger>
           <TabsTrigger value="discussions">Discussions</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="resources">Resources</TabsTrigger>
@@ -1042,22 +1048,55 @@ export function CollaborativeWorkspace() {
           {/* Meeting History & Recordings */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Record className="w-5 h-5 text-red-500" />
-                <span>Recent Recordings</span>
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <Record className="w-5 h-5 text-red-500" />
+                  <span>Recent Recordings & AI Transcripts</span>
+                </div>
+                <Badge variant="outline" className="bg-blue-50">
+                  <Robot className="w-3 h-3 mr-1" />
+                  AI-Enhanced
+                </Badge>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 {[
-                  { title: 'Quantum Circuit Optimization Review', date: 'Yesterday 2:00 PM', duration: '1h 23m', size: '156 MB' },
-                  { title: 'Weekly Research Sync', date: 'Monday 3:00 PM', duration: '45m', size: '89 MB' },
-                  { title: 'ADMET Analysis Discussion', date: 'Last Week', duration: '2h 15m', size: '278 MB' },
+                  { 
+                    title: 'Quantum Circuit Optimization Review', 
+                    date: 'Yesterday 2:00 PM', 
+                    duration: '1h 23m', 
+                    size: '156 MB',
+                    transcriptConfidence: 94,
+                    quantumInsights: 5,
+                    actionItems: 3
+                  },
+                  { 
+                    title: 'Weekly Research Sync', 
+                    date: 'Monday 3:00 PM', 
+                    duration: '45m', 
+                    size: '89 MB',
+                    transcriptConfidence: 91,
+                    quantumInsights: 2,
+                    actionItems: 7
+                  },
+                  { 
+                    title: 'VQE Breakthrough Discussion', 
+                    date: 'Last Week', 
+                    duration: '2h 15m', 
+                    size: '278 MB',
+                    transcriptConfidence: 96,
+                    quantumInsights: 8,
+                    actionItems: 4
+                  },
                 ].map((recording, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div key={index} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
                     <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                        <Record className="w-5 h-5 text-red-600" />
+                      <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center relative">
+                        <Record className="w-6 h-6 text-red-600" />
+                        <Badge className="absolute -top-1 -right-1 bg-blue-600 text-xs">
+                          AI
+                        </Badge>
                       </div>
                       <div>
                         <h4 className="font-medium text-sm">{recording.title}</h4>
@@ -1066,14 +1105,28 @@ export function CollaborativeWorkspace() {
                           <span>{recording.duration}</span>
                           <span>{recording.size}</span>
                         </div>
+                        <div className="flex items-center space-x-3 mt-1">
+                          <Badge variant="outline" className="text-xs bg-green-50 text-green-700">
+                            {recording.transcriptConfidence}% accuracy
+                          </Badge>
+                          <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700">
+                            {recording.quantumInsights} quantum insights
+                          </Badge>
+                          <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700">
+                            {recording.actionItems} action items
+                          </Badge>
+                        </div>
                       </div>
                     </div>
                     
                     <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" title="View AI Transcript">
+                        <Robot className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" title="Download Recording">
                         <Eye className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" title="Share">
                         <Share className="w-4 h-4" />
                       </Button>
                     </div>
@@ -1083,6 +1136,165 @@ export function CollaborativeWorkspace() {
             </CardContent>
           </Card>
         </TabsContent>
+
+        <TabsContent value="transcripts" className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-xl font-semibold">AI Meeting Transcripts</h3>
+              <p className="text-muted-foreground">
+                Automated transcription with quantum discovery insights and action items
+              </p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Badge variant="outline" className="bg-green-50">
+                <Brain className="w-3 h-3 mr-1" />
+                AI-Enhanced Analysis
+              </Badge>
+              <Button onClick={() => {
+                toast.success('Live transcription enabled for all future meetings')
+              }}>
+                <Robot className="w-4 h-4 mr-2" />
+                Enable Auto-Transcription
+              </Button>
+            </div>
+          </div>
+
+          {/* Live Transcription Interface */}
+          <MeetingTranscription
+            meetingId="workspace-demo"
+            meetingTitle="Quantum Molecular Discovery Research Session"
+            isRecording={false}
+            participants={teamMembers.slice(0, 5).map(m => m.avatar)}
+            onTranscriptionUpdate={(transcript) => {
+              // Handle transcript updates
+              console.log('Transcript updated:', transcript)
+            }}
+            onSummaryGenerated={(summary) => {
+              // Handle summary generation
+              toast.success('Meeting summary generated with AI insights')
+              console.log('Summary generated:', summary)
+            }}
+          />
+
+          {/* Transcription History */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <FileText className="w-5 h-5 text-primary" />
+                <span>Recent Meeting Transcripts</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {[
+                  {
+                    id: 'transcript-1',
+                    title: 'Quantum Circuit Optimization Review',
+                    date: '2024-01-15 14:00',
+                    duration: '1h 23m',
+                    participants: ['SC', 'MR', 'DK'],
+                    confidence: 94,
+                    quantumInsights: 5,
+                    actionItems: 3,
+                    keyTopics: ['VQE Performance', 'Circuit Depth', 'Decoherence'],
+                    status: 'completed'
+                  },
+                  {
+                    id: 'transcript-2', 
+                    title: 'VQE Breakthrough Discussion',
+                    date: '2024-01-12 09:00',
+                    duration: '2h 15m',
+                    participants: ['SC', 'MR', 'EW', 'JP'],
+                    confidence: 96,
+                    quantumInsights: 8,
+                    actionItems: 4,
+                    keyTopics: ['Binding Affinity', 'ADMET Properties', 'Clinical Impact'],
+                    status: 'completed'
+                  },
+                  {
+                    id: 'transcript-3',
+                    title: 'Weekly Research Sync',
+                    date: '2024-01-08 15:00', 
+                    duration: '45m',
+                    participants: ['SC', 'MR', 'EW', 'JP', 'LT'],
+                    confidence: 91,
+                    quantumInsights: 2,
+                    actionItems: 7,
+                    keyTopics: ['Project Status', 'Resource Allocation', 'Timeline'],
+                    status: 'completed'
+                  }
+                ].map((transcript) => (
+                  <div key={transcript.id} className="border rounded-lg p-4 hover:bg-muted/50 transition-colors">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-3 mb-2">
+                          <h4 className="font-medium">{transcript.title}</h4>
+                          <Badge variant="outline" className="text-xs bg-green-50 text-green-700">
+                            {transcript.confidence}% accuracy
+                          </Badge>
+                          {transcript.quantumInsights > 5 && (
+                            <Badge className="text-xs bg-yellow-600">
+                              🚀 High Insight Value
+                            </Badge>
+                          )}
+                        </div>
+
+                        <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-3">
+                          <span>{new Date(transcript.date).toLocaleDateString()} at {new Date(transcript.date).toLocaleTimeString()}</span>
+                          <span>{transcript.duration}</span>
+                          <div className="flex -space-x-1">
+                            {transcript.participants.map(avatar => (
+                              <Avatar key={avatar} className="w-5 h-5 border border-background">
+                                <AvatarFallback className="text-xs">{avatar}</AvatarFallback>
+                              </Avatar>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 mb-3">
+                          {transcript.keyTopics.map(topic => (
+                            <Badge key={topic} variant="secondary" className="text-xs">
+                              {topic}
+                            </Badge>
+                          ))}
+                        </div>
+
+                        <div className="grid gap-2 md:grid-cols-3 text-sm">
+                          <div className="flex items-center space-x-2">
+                            <Atom className="w-4 h-4 text-purple-600" />
+                            <span>{transcript.quantumInsights} Quantum Insights</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Target className="w-4 h-4 text-blue-600" />
+                            <span>{transcript.actionItems} Action Items</span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <CheckCircle2 className="w-4 h-4 text-green-600" />
+                            <span>Analysis Complete</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center space-x-2 ml-4">
+                        <Button variant="ghost" size="sm" title="View Full Transcript">
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="sm" title="AI Summary">
+                          <Brain className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="sm" title="Export">
+                          <DownloadSimple className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="sm" title="Share">
+                          <Share className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
         <TabsContent value="discussions" className="space-y-6">
           {/* Start New Discussion */}
