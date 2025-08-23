@@ -324,6 +324,17 @@ export function NotificationCenter() {
 export function ActivityFeed() {
   const [activities] = useKV('activities', sampleActivities)
 
+  const getActivityIcon = (type: string) => {
+    switch (type) {
+      case 'discussion': return <MessageCircle className="w-4 h-4" />
+      case 'file_shared': return <FileText className="w-4 h-4" />
+      case 'project_update': return <GitBranch className="w-4 h-4" />
+      case 'team_join': return <Users className="w-4 h-4" />
+      case 'analysis_complete': return <CheckCircle2 className="w-4 h-4" />
+      default: return <Clock className="w-4 h-4" />
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
