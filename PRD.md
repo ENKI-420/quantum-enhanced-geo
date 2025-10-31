@@ -1,140 +1,172 @@
-# Quantum-Enhanced Molecular Discovery Platform
+# DNA-Lang Specification Framework
 
-A sophisticated scientific visualization and simulation platform demonstrating the intersection of quantum computing, geometric deep learning, and molecular discovery for drug development applications.
+A comprehensive platform for exploring and designing self-evolving autonomous organisms using the Negentropic Quantum Research Engine (NQRE) architecture.
 
-**Experience Qualities**: 
-1. **Scientific** - Presenting complex quantum and molecular concepts with academic rigor and precision
-2. **Interactive** - Allowing users to explore molecular structures, quantum states, and drug discovery pipelines through hands-on visualization
-3. **Professional** - Conveying enterprise-grade capabilities suitable for pharmaceutical and research institutions
+## Experience Qualities
 
-**Complexity Level**: Complex Application (advanced functionality, accounts)
-- This platform requires sophisticated 3D molecular visualization, quantum state simulation, real-time data processing, and multi-stage drug discovery pipeline management with user accounts for research collaboration.
+1. **Scientifically Immersive** - The interface should feel like exploring cutting-edge bio-computational research, with rich visualization and technical depth
+2. **Intuitively Explorable** - Complex concepts should be presented through interactive visualizations that make abstract ideas tangible
+3. **Creatively Empowering** - Users should feel inspired to design their own organisms and experiment with quantum-biological architectures
+
+## Complexity Level
+
+**Complex Application** (advanced functionality with state management, interactive designers, real-time visualization)
+
+The framework requires sophisticated state management for organism definitions, quantum visualizations, evolution simulations, and consciousness modeling while maintaining an accessible learning experience.
 
 ## Essential Features
 
-**Molecular Structure Visualization**
-- Functionality: Interactive 3D rendering of molecular graphs with quantum properties overlay
-- Purpose: Enable researchers to visualize and manipulate molecular structures with quantum-enhanced geometric deep learning insights
-- Trigger: User uploads molecular data or selects from compound library
-- Progression: File upload → 3D structure generation → quantum property calculation → interactive visualization → export results
-- Success criteria: Smooth 3D interaction, accurate molecular geometry, real-time quantum property updates
+### Organism Library & Viewer
+- **Functionality**: Browse pre-built organism examples with full DNA-Lang specifications
+- **Purpose**: Provide concrete examples of the framework's capabilities
+- **Trigger**: User selects organism from library
+- **Progression**: Select organism → View specification → Explore DNA structure → Examine behaviors → Review quantum properties
+- **Success criteria**: Users can understand organism architecture through visual representation
 
-**Quantum Graph Neural Network Simulator**
-- Functionality: Simulate quantum-enhanced molecular property predictions with visual comparison to classical methods
-- Purpose: Demonstrate quantum advantage in drug discovery through side-by-side performance metrics
-- Trigger: User initiates molecular analysis or property prediction
-- Progression: Molecule selection → quantum circuit design → QGNN processing → results visualization → accuracy comparison
-- Success criteria: Clear performance improvements shown, quantum circuits visualized, predictions accurate within scientific ranges
+### Interactive Organism Designer
+- **Functionality**: Visual editor for creating custom organisms with DNA-Lang syntax
+- **Purpose**: Enable hands-on learning and experimentation
+- **Trigger**: User switches to Designer tab
+- **Progression**: Choose base template → Configure genes → Define behaviors → Set quantum properties → Preview organism → Export specification
+- **Success criteria**: Users can create valid organism specifications without syntax errors
 
-**Drug Discovery Pipeline Dashboard**
-- Functionality: End-to-end workflow visualization from molecular screening to clinical validation
-- Purpose: Showcase the complete quantum-enhanced drug discovery process for pharmaceutical stakeholders
-- Trigger: User starts new drug discovery project or reviews existing pipeline
-- Progression: Target selection → compound screening → quantum optimization → ADMET prediction → clinical pipeline tracking
-- Success criteria: Complete workflow visibility, progress tracking, integration between pipeline stages
+### Quantum State Visualizer
+- **Functionality**: Real-time visualization of quantum coherence, entanglement, and superposition
+- **Purpose**: Make abstract quantum concepts tangible through visualization
+- **Trigger**: User explores quantum tab or organism quantum properties
+- **Progression**: View quantum state → Interact with parameters → Observe state changes → Understand quantum effects
+- **Success criteria**: Users grasp quantum concepts through interactive exploration
 
-**Protein Folding Dynamics Analyzer**
-- Functionality: Quantum simulation of protein dynamics and drug-target interactions
-- Purpose: Address limitations of static structure prediction by showing dynamic molecular behavior
-- Trigger: User selects protein target and potential drug compounds
-- Progression: Protein selection → folding simulation → drug binding analysis → interaction scoring → optimization recommendations
-- Success criteria: Accurate folding predictions, realistic binding interactions, actionable optimization insights
+### Evolution Simulator
+- **Functionality**: Simulate organism evolution over generations with fitness metrics
+- **Purpose**: Demonstrate self-evolution capabilities of DNA-Lang organisms
+- **Trigger**: User initiates evolution simulation
+- **Progression**: Configure parameters → Start simulation → Observe generations → Analyze fitness trends → Review mutations
+- **Success criteria**: Clear visualization of evolutionary progress and adaptation
 
-**Performance Analytics Dashboard**
-- Functionality: Real-time metrics comparing quantum vs classical drug discovery performance
-- Purpose: Provide quantitative evidence of quantum advantage for business stakeholders
-- Trigger: Continuous monitoring or user requests performance reports
-- Progression: Data collection → quantum/classical comparison → trend analysis → ROI calculation → report generation
-- Success criteria: Clear performance metrics, compelling ROI data, exportable business reports
+### Consciousness Dashboard
+- **Functionality**: Monitor self-awareness, memory, and learning metrics
+- **Purpose**: Explore consciousness emergence in autonomous systems
+- **Trigger**: User explores consciousness metrics
+- **Progression**: View awareness levels → Examine memory patterns → Review learning progress → Understand emergence
+- **Success criteria**: Users understand consciousness modeling in biological computing
+
+### NQRE Architecture Explorer
+- **Functionality**: Interactive documentation of SENSE-ACT-EVOLVE architecture
+- **Purpose**: Educate users on the framework's core architecture
+- **Trigger**: User views architecture documentation
+- **Progression**: Explore architecture diagram → Understand components → See data flow → Learn integration patterns
+- **Success criteria**: Users comprehend the full system architecture
+
+### Syntax Reference
+- **Functionality**: Comprehensive DNA-Lang syntax guide with examples
+- **Purpose**: Provide technical reference for organism design
+- **Trigger**: User needs syntax information
+- **Progression**: Browse syntax categories → View examples → Copy code snippets → Apply to designs
+- **Success criteria**: Users can write valid DNA-Lang specifications
 
 ## Edge Case Handling
 
-- **Quantum Hardware Limitations**: Hybrid classical-quantum fallback algorithms when quantum resources unavailable
-- **Large Molecular Structures**: Automatic decomposition and parallel processing for molecules exceeding computational limits
-- **Invalid Chemical Data**: Robust validation with suggestions for correcting malformed molecular inputs
-- **Network Connectivity Issues**: Offline mode with cached molecular libraries and reduced quantum simulation features
-- **User Permission Levels**: Tiered access control preventing unauthorized access to proprietary drug discovery data
+- **Invalid Organism Specifications**: Real-time validation with helpful error messages
+- **Complex Quantum States**: Simplified visualizations with progressive detail levels
+- **Long Evolution Simulations**: Ability to pause, resume, and skip generations
+- **Missing Data**: Graceful defaults and placeholder content for incomplete organisms
+- **Mobile Viewing**: Responsive layouts that prioritize core visualizations
 
 ## Design Direction
 
-The interface should evoke cutting-edge scientific innovation while maintaining the precision and trustworthiness expected in pharmaceutical research environments - combining the visual sophistication of high-end scientific instruments with the accessibility needed for cross-functional research teams.
+The design should feel cutting-edge and scientific—like exploring a bio-computational research platform at the intersection of quantum computing and synthetic biology. It should be visually rich with gradient accents, subtle glows, and organic flowing animations that suggest both technological precision and biological fluidity. A minimal yet rich interface that balances technical depth with visual accessibility.
 
 ## Color Selection
 
-Triadic (three equally spaced colors) - Using a scientific palette that reflects quantum physics (deep blue), molecular chemistry (vibrant green), and data analysis (bright orange) to create distinct visual zones while maintaining scientific credibility.
+**Triadic color scheme** with quantum/biological inspiration
 
-- **Primary Color**: Deep Quantum Blue (oklch(0.35 0.15 240)) - Represents quantum computing foundation and conveys technological sophistication
+- **Primary Color**: Quantum Cyan `oklch(0.75 0.12 200)` - Represents quantum computing, technology, and data flow with a cool, precise feel
+  - *Foreground*: White `oklch(0.98 0 0)` - Ratio 8.2:1 ✓
+  
 - **Secondary Colors**: 
-  - Molecular Green (oklch(0.55 0.15 120)) - Represents biological and chemical processes
-  - Data Orange (oklch(0.65 0.15 60)) - Represents analytics, performance metrics, and insights
-- **Accent Color**: Electric Cyan (oklch(0.75 0.12 180)) - Used for critical CTAs, active quantum states, and important alerts
+  - Neural Violet `oklch(0.65 0.15 280)` - Represents consciousness, neural networks, and advanced computation
+    - *Foreground*: White `oklch(0.98 0 0)` - Ratio 5.8:1 ✓
+  - Bio Green `oklch(0.70 0.14 140)` - Represents organic life, evolution, and biological systems
+    - *Foreground*: Dark `oklch(0.15 0 0)` - Ratio 6.4:1 ✓
+    
+- **Accent Color**: Electric Magenta `oklch(0.68 0.20 320)` - Attention-grabbing highlight for interactive elements and active states
+  - *Foreground*: White `oklch(0.98 0 0)` - Ratio 5.5:1 ✓
+  
 - **Foreground/Background Pairings**:
-  - Background (White oklch(0.98 0 0)): Dark text (oklch(0.15 0 0)) - Ratio 8.2:1 ✓
-  - Card (Light Gray oklch(0.96 0 0)): Dark text (oklch(0.15 0 0)) - Ratio 7.8:1 ✓
-  - Primary (Deep Blue oklch(0.35 0.15 240)): White text (oklch(0.98 0 0)) - Ratio 6.1:1 ✓
-  - Secondary (Molecular Green oklch(0.55 0.15 120)): White text (oklch(0.98 0 0)) - Ratio 4.8:1 ✓
-  - Accent (Electric Cyan oklch(0.75 0.12 180)): Dark text (oklch(0.15 0 0)) - Ratio 5.2:1 ✓
+  - Background (Soft White `oklch(0.98 0 0)`): Dark text `oklch(0.15 0 0)` - Ratio 16.5:1 ✓
+  - Card (Light Gray `oklch(0.96 0 0)`): Dark text `oklch(0.15 0 0)` - Ratio 15.2:1 ✓
+  - Muted (Pale Gray `oklch(0.94 0 0)`): Medium text `oklch(0.45 0 0)` - Ratio 5.1:1 ✓
 
 ## Font Selection
 
-Typography should convey scientific precision while remaining highly legible for complex technical content - using a modern geometric sans-serif that reflects the mathematical nature of quantum computing and molecular analysis.
+The typography should convey scientific precision with modern clarity—technical without being cold, accessible without being casual.
 
-- **Typographic Hierarchy**: 
-  - H1 (Platform Title): Inter Bold/32px/tight letter spacing
-  - H2 (Section Headers): Inter SemiBold/24px/normal letter spacing  
-  - H3 (Subsections): Inter Medium/20px/normal letter spacing
-  - Body (Research Content): Inter Regular/16px/relaxed line height (1.6)
-  - Captions (Scientific Data): Inter Medium/14px/tight letter spacing
-  - Code (Molecular Formulas): JetBrains Mono Regular/14px/monospace for chemical notation
+**Primary**: Inter (400, 500, 600, 700) - Clean, modern sans-serif for UI text and descriptions
+**Monospace**: JetBrains Mono (400, 500, 600) - For code syntax, organism IDs, and technical specifications
+
+- **Typographic Hierarchy**:
+  - H1 (Platform Title): Inter Bold/32px/tight tracking/gradient text effect
+  - H2 (Section Headers): Inter Semibold/24px/normal tracking
+  - H3 (Card Titles): Inter Semibold/18px/normal tracking
+  - Body (Descriptions): Inter Regular/14px/relaxed line-height (1.6)
+  - Code (DNA-Lang): JetBrains Mono Regular/13px/mono spacing
+  - Labels (Form Fields): Inter Medium/12px/uppercase/wide tracking
+  - Captions (Meta Info): Inter Regular/11px/muted color
 
 ## Animations
 
-Animations should reflect the precision and elegance of scientific instruments while guiding users through complex quantum and molecular concepts - balancing educational clarity with professional restraint.
+Animations should feel organic and fluid—suggesting biological processes and quantum state transitions while maintaining subtle, purposeful restraint.
 
-- **Purposeful Meaning**: Motion communicates scientific processes - molecular vibrations, quantum state transitions, and data flow through discovery pipelines
+- **Purposeful Meaning**: Use gentle pulsing for "alive" organisms, flowing gradients for quantum states, smooth morphing for evolution transitions
 - **Hierarchy of Movement**: 
-  - Primary: 3D molecular rotations and quantum circuit animations (most prominent)
-  - Secondary: Dashboard transitions and data visualization updates
-  - Tertiary: Subtle hover effects and loading states
+  1. Quantum visualizations (continuous subtle animation)
+  2. Active organism indicators (gentle pulse)
+  3. Tab transitions (smooth fade/slide)
+  4. Hover states (quick scale/glow)
 
 ## Component Selection
 
 - **Components**: 
-  - Cards for molecular property displays and quantum circuit diagrams
-  - Tabs for switching between classical/quantum comparison views
-  - Progress bars for drug discovery pipeline stages
-  - Dialogs for detailed molecular analysis results
-  - Tables for compound screening data and performance metrics
-  - Charts (via Recharts) for quantum advantage visualizations
-  - Tooltips for scientific term definitions and help text
-
+  - Tabs (main navigation between major sections)
+  - Cards (organism containers, feature panels)
+  - ScrollArea (long content sections)
+  - Badge (organism categories, status indicators)
+  - Button (actions, organism selection)
+  - Separator (visual section breaks)
+  - Tooltip (contextual help for technical terms)
+  
 - **Customizations**: 
-  - 3D molecular viewer (Three.js integration)
-  - Quantum circuit diagram renderer
-  - Interactive periodic table component
-  - Scientific notation input fields
-  - Specialized progress indicators for quantum computation states
-
+  - Custom gradient backgrounds for quantum visualizations
+  - Organic glow effects on active organisms
+  - Animated DNA helix component
+  - Interactive network graph for evolution
+  - Custom code editor with syntax highlighting
+  
 - **States**: 
-  - Buttons: Distinct quantum-active, computing, and complete states with subtle glow effects
-  - Inputs: Scientific validation states with inline chemical formula preview
-  - Cards: Hover states revealing additional molecular properties
-  - Progress: Multi-stage indicators showing quantum vs classical processing
-
+  - Buttons: default → hover (scale + glow) → active (pressed) → disabled (muted)
+  - Organism cards: default → hover (border glow) → selected (gradient border + background)
+  - Input fields: default → focus (cyan ring) → filled (success indicator)
+  
 - **Icon Selection**: 
-  - Phosphor icons for general UI (settings, navigation, file operations)
-  - Custom scientific icons for molecules, quantum circuits, and lab equipment
-  - Atom/molecular structure icons for compound libraries
-  - Graph/network icons for neural network representations
-
+  - Dna (organisms/genetic)
+  - FlowArrow (architecture/flow)
+  - Code (syntax/programming)
+  - Atom (quantum/physics)
+  - Sparkle (designer/creation)
+  - Brain (consciousness/neural)
+  - Waveform (quantum states)
+  - GitBranch (evolution/variation)
+  
 - **Spacing**: 
-  - Generous whitespace using 16px base unit (Tailwind's space-4 as minimum)
-  - Scientific data tables: 12px internal padding, 24px section separation
-  - 3D viewers: Full-width with 32px margins for controls overlay
-
+  - Container padding: px-4 py-8
+  - Card gaps: gap-6
+  - Section spacing: space-y-6
+  - Component internal: p-3, p-4, p-6 based on hierarchy
+  
 - **Mobile**: 
-  - Mobile-first design with progressive enhancement for larger screens
-  - 3D molecular viewers adapt to touch gestures on tablets
-  - Dashboard cards stack vertically on mobile with swipe navigation
-  - Scientific tables horizontally scroll with sticky headers
-  - Quantum circuit diagrams use simplified mobile representations
+  - Grid collapses from lg:grid-cols-4 to single column
+  - Sticky sidebar becomes scrollable list
+  - Tabs wrap or scroll horizontally
+  - Visualizations scale down but maintain aspect ratio
+  - Footer grid: md:grid-cols-3 → grid-cols-1

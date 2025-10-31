@@ -1,414 +1,179 @@
-import { useState, useEffect } from 'react'
-import { useKV } from '@github/spark/hooks'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Toaster, toast } from 'sonner'
-import { CollaborativeWorkspace } from '@/components/CollaborativeWorkspace'
-import { NotificationCenter } from '@/components/NotificationSystem'
-import { RealTimeQuantumData } from '@/components/RealTimeQuantumData'
-import { QuantumHardwareMonitor } from '@/components/QuantumHardwareMonitor'
-import { QuantumErrorCorrection } from '@/components/QuantumErrorCorrection'
-import { Atom, Users, Database, Activity, Search, Zap, Cpu, ShieldCheck } from '@phosphor-icons/react'
-
-interface LiveQuantumData {
-  timestamp: number
-  molecularProperties: {
-    bindingAffinity: number
-    quantumAdvantage: number
-    energyLevel: number
-  }
-  quantumCircuitStats: {
-    fidelity: number
-    coherenceTime: number
-    gateErrors: number
-  }
-  discoveredCompounds: number
-}
-
-interface MolecularAnalysis {
-  id: string
-  input: string
-  smiles?: string
-  analysis: {
-    molecularWeight?: number
-    logP?: number
-    bindingAffinity?: number
-    drugLikeness?: number
-    quantumAdvantage?: number
-    admetScore?: number
-    toxicity?: string
-  }
-  timestamp: string
-}
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Separator } from '@/components/ui/separator'
+import { Toaster } from '@/components/ui/sonner'
+import { OrganismViewer } from '@/components/OrganismViewer'
+import { NQREArchitecture } from '@/components/NQREArchitecture'
+import { SyntaxReference } from '@/components/SyntaxReference'
+import { OrganismDesigner } from '@/components/OrganismDesigner'
+import { QuantumVisualizer } from '@/components/QuantumVisualizer'
+import { ConsciousnessDashboard } from '@/components/ConsciousnessDashboard'
+import { EvolutionSimulator } from '@/components/EvolutionSimulator'
+import { organisms } from '@/data/organisms'
+import { Dna, FlowArrow, Code, Atom, Sparkle, Brain, Waveform, GitBranch } from '@phosphor-icons/react'
 
 function App() {
-  const [activeTab, setActiveTab] = useKV('activeTab', 'discovery')
-  const [isConnected, setIsConnected] = useState(false)
-  const [liveData, setLiveData] = useKV<LiveQuantumData | null>('liveQuantumData', null)
-  const [molecularInput, setMolecularInput] = useState('')
-  const [analysisResults, setAnalysisResults] = useKV<MolecularAnalysis[]>('analysisResults', [])
-  const [isProcessing, setIsProcessing] = useState(false)
-  const [researchNotes, setResearchNotes] = useKV('researchNotes', '')
-
-  // Real-time data connection to quantum systems
-  useEffect(() => {
-    const connectToQuantumSystem = async () => {
-      setIsConnected(true)
-      toast.success('Connected to Quantum Computing Network')
-      
-      // Real-time data updates from quantum systems
-      const interval = setInterval(() => {
-        setLiveData({
-          timestamp: Date.now(),
-          molecularProperties: {
-            bindingAffinity: Math.random() * 10,
-            quantumAdvantage: 1 + Math.random() * 5,
-            energyLevel: -50 - Math.random() * 100
-          },
-          quantumCircuitStats: {
-            fidelity: 0.95 + Math.random() * 0.04,
-            coherenceTime: 50 + Math.random() * 50,
-            gateErrors: Math.random() * 0.01
-          },
-          discoveredCompounds: Math.floor(Math.random() * 1000000)
-        })
-      }, 3000)
-
-      return () => clearInterval(interval)
-    }
-
-    connectToQuantumSystem()
-  }, [setLiveData])
-
-  const handleMolecularAnalysis = async () => {
-    if (!molecularInput.trim()) {
-      toast.error('Please enter molecular formula or SMILES string')
-      return
-    }
-
-    setIsProcessing(true)
-    toast.loading('Processing with quantum-enhanced algorithms...')
-
-    try {
-      // Use Spark LLM for real molecular analysis
-      const prompt = spark.llmPrompt`Analyze this molecular input: "${molecularInput}". 
-      Provide comprehensive molecular analysis including:
-      - Molecular weight and structural properties
-      - Binding affinity prediction (nM)
-      - Drug-likeness score (0-10)
-      - ADMET properties assessment
-      - Toxicity risk evaluation
-      - Quantum advantage over classical methods
-      
-      Return structured analysis as valid JSON object.`
-
-      const result = await spark.llm(prompt, 'gpt-4o', true)
-      const analysis = JSON.parse(result)
-      
-      const newAnalysis: MolecularAnalysis = {
-        id: Date.now().toString(),
-        input: molecularInput,
-        analysis,
-        timestamp: new Date().toISOString()
-      }
-      
-      setAnalysisResults(current => [newAnalysis, ...current].slice(0, 10))
-      toast.success('Molecular analysis complete')
-      setMolecularInput('')
-      
-    } catch (error) {
-      console.error('Analysis error:', error)
-      toast.error('Failed to analyze molecular structure')
-    } finally {
-      setIsProcessing(false)
-    }
-  }
+  const [selectedOrganism, setSelectedOrganism] = useState(organisms[0])
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <Toaster />
-      {/* Header */}
-      <header className="border-b bg-card">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-2">
-                <Atom className="w-8 h-8 text-primary" />
-                <div>
-                  <h1 className="text-2xl font-bold">Live Quantum Discovery</h1>
-                  <p className="text-sm text-muted-foreground">
-                    Real-Time Molecular Analysis Platform
-                  </p>
-                </div>
-              </div>
+      
+      <header className="border-b border-border bg-card/30 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-gradient-to-br from-accent/20 to-[var(--bio-green)]/20 border border-accent/30">
+              <Atom size={32} className="text-accent" weight="duotone" />
             </div>
-            
-            <div className="flex items-center space-x-4">
-              <NotificationCenter />
-              <Badge variant={isConnected ? "default" : "destructive"}>
-                <Activity className="w-3 h-3 mr-1" />
-                {isConnected ? 'Connected' : 'Offline'}
-              </Badge>
-              {liveData && (
-                <Badge variant="outline" className="bg-primary/10">
-                  <Zap className="w-3 h-3 mr-1" />
-                  {liveData.molecularProperties.quantumAdvantage.toFixed(1)}x Advantage
-                </Badge>
-              )}
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">DNA-Lang Specification Framework</h1>
+              <p className="text-sm text-muted-foreground">
+                Negentropic Quantum Research Engine (NQRE) Platform
+              </p>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-8">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-6 mb-8">
-            <TabsTrigger value="discovery" className="flex items-center space-x-2">
-              <Search className="w-4 h-4" />
-              <span>Live Discovery</span>
+      <main className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="organisms" className="w-full">
+          <TabsList className="grid w-full grid-cols-7 mb-8">
+            <TabsTrigger value="organisms" className="gap-2">
+              <Dna size={18} />
+              Organisms
             </TabsTrigger>
-            <TabsTrigger value="monitor" className="flex items-center space-x-2">
-              <Database className="w-4 h-4" />
-              <span>Quantum Data</span>
+            <TabsTrigger value="designer" className="gap-2">
+              <Sparkle size={18} />
+              Designer
             </TabsTrigger>
-            <TabsTrigger value="hardware" className="flex items-center space-x-2">
-              <Cpu className="w-4 h-4" />
-              <span>Hardware Monitor</span>
+            <TabsTrigger value="quantum" className="gap-2">
+              <Waveform size={18} />
+              Quantum
             </TabsTrigger>
-            <TabsTrigger value="error-correction" className="flex items-center space-x-2">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Error Correction</span>
+            <TabsTrigger value="evolution" className="gap-2">
+              <GitBranch size={18} />
+              Evolution
             </TabsTrigger>
-            <TabsTrigger value="workspace" className="flex items-center space-x-2">
-              <Users className="w-4 h-4" />
-              <span>Team Workspace</span>
+            <TabsTrigger value="consciousness" className="gap-2">
+              <Brain size={18} />
+              Consciousness
             </TabsTrigger>
-            <TabsTrigger value="research" className="flex items-center space-x-2">
-              <Activity className="w-4 h-4" />
-              <span>Research Notes</span>
+            <TabsTrigger value="architecture" className="gap-2">
+              <FlowArrow size={18} />
+              Architecture
+            </TabsTrigger>
+            <TabsTrigger value="syntax" className="gap-2">
+              <Code size={18} />
+              Syntax
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="discovery" className="space-y-6">
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Molecular Input & Analysis</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="molecular-input">
-                      Enter Molecular Formula, SMILES, or Name
-                    </Label>
-                    <Input
-                      id="molecular-input"
-                      value={molecularInput}
-                      onChange={(e) => setMolecularInput(e.target.value)}
-                      placeholder="e.g., C6H6, c1ccccc1, or aspirin"
-                      disabled={isProcessing}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !isProcessing && molecularInput.trim()) {
-                          handleMolecularAnalysis()
-                        }
-                      }}
-                    />
-                  </div>
-                  <Button 
-                    onClick={handleMolecularAnalysis}
-                    disabled={isProcessing || !molecularInput.trim()}
-                    className="w-full"
-                  >
-                    {isProcessing ? 'Analyzing with Quantum AI...' : 'Analyze Molecule'}
-                  </Button>
-                </CardContent>
-              </Card>
+          <TabsContent value="organisms">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+              <div className="lg:col-span-1">
+                <Card className="sticky top-24">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Organism Library</CardTitle>
+                    <CardDescription>
+                      Select an organism to explore
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    {organisms.map(org => (
+                      <button
+                        key={org.id}
+                        onClick={() => setSelectedOrganism(org)}
+                        className={`w-full text-left p-3 rounded-lg border transition-all ${
+                          selectedOrganism.id === org.id
+                            ? 'border-accent bg-accent/10'
+                            : 'border-border hover:border-accent/50 hover:bg-accent/5'
+                        }`}
+                      >
+                        <div className="font-semibold text-sm mb-1">{org.name}</div>
+                        <Badge variant="secondary" className="text-xs">
+                          {org.category}
+                        </Badge>
+                      </button>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Real-Time Quantum Metrics</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {liveData ? (
-                    <div className="space-y-3">
-                      <div className="flex justify-between">
-                        <span className="text-sm">Quantum Fidelity</span>
-                        <span className="text-sm font-medium">
-                          {(liveData.quantumCircuitStats.fidelity * 100).toFixed(1)}%
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm">Coherence Time</span>
-                        <span className="text-sm font-medium">
-                          {liveData.quantumCircuitStats.coherenceTime.toFixed(1)} μs
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm">Quantum Advantage</span>
-                        <span className="text-sm font-medium text-primary">
-                          {liveData.molecularProperties.quantumAdvantage.toFixed(1)}x
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm">Energy Level</span>
-                        <span className="text-sm font-medium">
-                          {liveData.molecularProperties.energyLevel.toFixed(1)} Ha
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm">Active Compounds</span>
-                        <span className="text-sm font-medium">
-                          {liveData.discoveredCompounds.toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-muted-foreground">Connecting to quantum systems...</p>
-                  )}
-                </CardContent>
-              </Card>
+              <div className="lg:col-span-3">
+                <ScrollArea className="h-[calc(100vh-200px)]">
+                  <OrganismViewer organism={selectedOrganism} />
+                </ScrollArea>
+              </div>
             </div>
-
-            {analysisResults.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Recent Analysis Results</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {analysisResults.slice(0, 5).map((result) => (
-                      <div key={result.id} className="border rounded-lg p-4">
-                        <div className="flex justify-between items-start mb-3">
-                          <div>
-                            <code className="text-sm bg-muted px-2 py-1 rounded">
-                              {result.input}
-                            </code>
-                            {result.smiles && (
-                              <p className="text-xs text-muted-foreground mt-1">
-                                SMILES: {result.smiles}
-                              </p>
-                            )}
-                          </div>
-                          <span className="text-xs text-muted-foreground">
-                            {new Date(result.timestamp).toLocaleTimeString()}
-                          </span>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
-                          {result.analysis.molecularWeight && (
-                            <div>
-                              <span className="font-medium">MW:</span>{' '}
-                              {result.analysis.molecularWeight} g/mol
-                            </div>
-                          )}
-                          {result.analysis.bindingAffinity && (
-                            <div>
-                              <span className="font-medium">Binding:</span>{' '}
-                              {result.analysis.bindingAffinity} nM
-                            </div>
-                          )}
-                          {result.analysis.drugLikeness && (
-                            <div>
-                              <span className="font-medium">Drug-like:</span>{' '}
-                              {result.analysis.drugLikeness}/10
-                            </div>
-                          )}
-                          {result.analysis.quantumAdvantage && (
-                            <div>
-                              <span className="font-medium text-primary">Q-Advantage:</span>{' '}
-                              {result.analysis.quantumAdvantage}x
-                            </div>
-                          )}
-                          {result.analysis.logP && (
-                            <div>
-                              <span className="font-medium">LogP:</span>{' '}
-                              {result.analysis.logP}
-                            </div>
-                          )}
-                          {result.analysis.toxicity && (
-                            <div>
-                              <span className="font-medium">Toxicity:</span>{' '}
-                              <Badge variant={
-                                result.analysis.toxicity.toLowerCase().includes('low') 
-                                  ? 'default' 
-                                  : result.analysis.toxicity.toLowerCase().includes('moderate')
-                                  ? 'secondary'
-                                  : 'destructive'
-                              }>
-                                {result.analysis.toxicity}
-                              </Badge>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
           </TabsContent>
 
-          <TabsContent value="monitor" className="space-y-6">
-            <RealTimeQuantumData />
+          <TabsContent value="designer">
+            <OrganismDesigner />
           </TabsContent>
 
-          <TabsContent value="hardware" className="space-y-6">
-            <QuantumHardwareMonitor />
+          <TabsContent value="quantum">
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <QuantumVisualizer />
+            </ScrollArea>
           </TabsContent>
 
-          <TabsContent value="error-correction" className="space-y-6">
-            <QuantumErrorCorrection />
+          <TabsContent value="evolution">
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <EvolutionSimulator />
+            </ScrollArea>
           </TabsContent>
 
-          <TabsContent value="workspace" className="space-y-6">
-            <CollaborativeWorkspace />
+          <TabsContent value="consciousness">
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <ConsciousnessDashboard />
+            </ScrollArea>
           </TabsContent>
 
-          <TabsContent value="research" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Research Notes & Insights</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Textarea
-                  value={researchNotes}
-                  onChange={(e) => setResearchNotes(e.target.value)}
-                  placeholder="Record your quantum molecular discovery insights, hypotheses, and findings..."
-                  rows={10}
-                  className="mb-4"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Notes are automatically saved and synced across team members
-                </p>
-              </CardContent>
-            </Card>
-            
-            {analysisResults.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Analysis History</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    {analysisResults.map((result) => (
-                      <div key={result.id} className="flex justify-between items-center py-2 border-b">
-                        <code className="text-sm">{result.input}</code>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(result.timestamp).toLocaleDateString()}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+          <TabsContent value="architecture">
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <NQREArchitecture />
+            </ScrollArea>
+          </TabsContent>
+
+          <TabsContent value="syntax">
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              <SyntaxReference />
+            </ScrollArea>
           </TabsContent>
         </Tabs>
-      </div>
+      </main>
+
+      <footer className="border-t border-border mt-16">
+        <div className="container mx-auto px-4 py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <h3 className="font-semibold mb-2 text-accent">About DNA-Lang</h3>
+              <p className="text-sm text-muted-foreground">
+                A framework for building self-evolving autonomous organisms with SENSE-ACT-EVOLVE architecture
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-2 text-[var(--neural-violet)]">NQRE Platform</h3>
+              <p className="text-sm text-muted-foreground">
+                Techno-Biological Autopoietic System for quantum computing research acceleration
+              </p>
+            </div>
+            <div>
+              <h3 className="font-semibold mb-2 text-[var(--bio-green)]">Session ID</h3>
+              <code className="text-xs text-muted-foreground font-mono">
+                GPT4o-AGS-QuantumBootstrap-1026Z
+              </code>
+            </div>
+          </div>
+          <Separator className="my-6" />
+          <div className="text-center text-sm text-muted-foreground">
+            DNA-Lang Specification Framework • Negentropic Self-Assembly Platform
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }
